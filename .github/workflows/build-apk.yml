@@ -21,19 +21,24 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: ''
-
+          
       - name: Extract project
         run: |
-          SALDO_KAS_GitHub_Build_Kit_EDIT_KATALOG.zip -d project
+          echo "Mencari file ZIP..."
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*EDIT_KATALOG*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "File ZIP tidak ditemukan"
+            find . -maxdepth 1 -type f
+            exit 1
+          fi
+          echo "Menggunakan $ZIP_FILE"
+          mkdir -p project
+          unzip -q "$ZIP_FILE" -d project
           cp -a project/. .
 
       - name: Install SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Build APK
         run: gradle assembleDebug
